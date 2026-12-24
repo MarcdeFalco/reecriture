@@ -65,7 +65,7 @@ textarea::placeholder{color:var(--v3)}
 #aide{color:var(--v2);margin-top:6px;white-space:pre-line}
 #faute{color:var(--r);text-shadow:0 0 6px #ff4b3a66}
 #cause{color:var(--r);text-shadow:0 0 6px #ff4b3a66;height:1.5em;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#fete{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#fete{position:fixed;inset:0;width:100%;height:100%;touch-action:none;z-index:2}
 #fete[hidden]{display:none}
 #ouvrir{color:var(--v);white-space:nowrap}
 #carte{position:fixed;inset:0;z-index:2;background:var(--fond);padding:28px 5vw 40px;overflow:auto}
@@ -202,7 +202,7 @@ function disposer(){
   const n=niveau(),w=n.tests[jeu().sel],ko=cause(w,sys,n.sortie(w),n.plafond,n.lmax);
   // un essai en échec peut avoir un graphe sans fin : on n'en dessine que le début
   const g=explorer(w,sys,n.sortie(w),!ko?n.plafond:ko.type==='long'?600:n.sig?2000:6000,n.lmax),N=g.N,etages=[];
-  $('cause').textContent=$('cause').title=ko?Ut('c_'+ko.type,{w:ko.w||'·',n:ko.n}):'';
+  $('cause').textContent=$('cause').title=ko&&jeu().score[0]?Ut('c_'+ko.type,{w:ko.w||'·',n:ko.n}):'';
   cv.setAttribute('aria-label',$('titre').textContent+'. '+$('cause').textContent);
   for(const x of N){(etages[x.d]||(etages[x.d]=[])).push(x);x.bx=0;x.np=0}
   plan={g,etages,mode:'points',survol:null,voie:[]};
@@ -400,10 +400,12 @@ function defiler(t){
   lignes.forEach((l,i)=>{fx.fillStyle=i<3||i===4?'#c9ffd9':i===5?'#2a9a4e':'#33e06a';fx.fillText(l,bx+2*cg,by+(i+1.2)*gp*1.5)});
   requestAnimationFrame(defiler);
 }
-function finir(avance){if(!fete)return;const s=fete.suivant;fete=null;fc.hidden=true;if(avance&&s)aller(E.niv+1)}
+let arrivee=-1e9; // un appui parti juste avant le passage automatique ne doit rien taper dans le niveau qui s'ouvre
+function finir(avance){if(!fete)return;const s=fete.suivant;fete=null;fc.hidden=true;if(avance&&s){arrivee=performance.now();aller(E.niv+1)}}
 function aller(i){finir(false);E.niv=i;texte.value=jeu().texte;tout(true);texte.focus();const a=nouvelles().filter(x=>!vus.has(x[0]));if(a.length)panneau(a)}
 addEventListener('keydown',e=>{if(!fete)return;if(e.key==='Enter'){e.preventDefault();finir(true)}else if(e.key==='Escape')finir(false)},true);
-addEventListener('pointerdown',()=>finir(tactile&&!!fete&&performance.now()-fete.t>=fete.T),true);
+// la fête reçoit l'appui en entier et se ferme au relâchement : rien ne passe aux touches situées dessous
+fc.onclick=()=>{const passe=tactile&&!!fete&&performance.now()-fete.t>=fete.T;finir(passe);if(!passe)texte.focus()};
 $('ouvrir').onclick=()=>carte($('carte').hidden);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&chemin){chemin=null;tracerPas()}if(e.key==='Escape'&&!$('carte').hidden)carte(false);if(!$('voile').hidden&&(e.key==='Escape'||e.key==='Enter')){e.preventDefault();suite()}});
 $('voile').onclick=()=>suite();
@@ -425,7 +427,7 @@ for(const p of document.querySelectorAll('.poignee')){const c=p.dataset.c;let r=
 const tactile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;if(tactile)texte.inputMode='none';
 function clavier(){const z=$('touches'),n=niveau();z.hidden=!tactile;if(!tactile)return;z.textContent='';
   const k=[...n.alphabet].sort().concat(['>'],n.sig?['(',',',')','x','y','z']:[],n.ancrages?['^','$']:[],n.jokers?['1','2']:[],['↵','⌫']);
-  for(const c of k){const b=document.createElement('button');b.textContent=c;b.onpointerdown=e=>{e.preventDefault();frapper(c)};z.append(b)}}
+  for(const c of k){const b=document.createElement('button');b.textContent=c;b.onpointerdown=e=>{e.preventDefault();if(performance.now()-arrivee>400)frapper(c)};z.append(b)}}
 function frapper(c){const a=texte.selectionStart,b=texte.selectionEnd,v=texte.value;texte.focus();
   if(c==='⌫'){const d=a===b?Math.max(0,a-1):a;texte.value=v.slice(0,d)+v.slice(b);texte.setSelectionRange(d,d)}
   else{const t=c==='↵'?'\n':c==='>'?' > ':c;texte.value=v.slice(0,a)+t+v.slice(b);texte.setSelectionRange(a+t.length,a+t.length)}
