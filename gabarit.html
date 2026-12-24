@@ -24,11 +24,20 @@ body.tube{padding:26px 34px 28px}
 .tube #ecran{border-radius:14px/10px}
 .tube #bande.la{display:block;position:absolute;left:0;right:0;top:0;height:34%;background:linear-gradient(#33e06a00,#33e06a1f 80%,#c9ffd930 97%,#33e06a00);animation:bande 5s linear infinite}
 @keyframes bande{from{transform:translateY(-100%)}to{transform:translateY(300%)}}
-.roule header,.roule main{animation:roule .42s steps(1) both}
-@keyframes roule{0%{transform:translate(-14px,-7vh)}14%{transform:translate(10px,5vh)}30%{transform:translate(-8px,-3vh)}48%{transform:translate(7px,1.5vh)}66%{transform:translate(-5px,-.5vh)}82%{transform:translateX(2px)}100%{transform:none}}
+/* défauts spontanés : dans l'image entière, jamais en rouge ni dans l'arbre seul, pour ne pas passer pour un verdict */
+#parasite{position:fixed;left:0;right:0;top:0;z-index:3;pointer-events:none;opacity:0}
+.d_barre #parasite{height:30vh;opacity:1;background:linear-gradient(#0000,#000a 45%,#000a 55%,#0000);animation:d_barre 3.6s linear both}
+@keyframes d_barre{from{transform:translateY(-30vh)}to{transform:translateY(100vh)}}
+.d_baisse #parasite{height:100%;background:#000;animation:d_baisse 1.1s ease-in-out both}
+@keyframes d_baisse{0%,100%{opacity:0}35%{opacity:.5}60%{opacity:.38}}
+.d_friture #parasite{height:26px;top:var(--y);opacity:1;background:repeating-linear-gradient(90deg,#c9ffd9b0 0 9px,#0000 9px 31px,#c9ffd960 31px 34px,#0000 34px 71px) 0 4px/100% 2px no-repeat,repeating-linear-gradient(90deg,#0000 0 17px,#33e06aa0 17px 40px,#0000 40px 97px) 0 13px/100% 2px no-repeat,repeating-linear-gradient(90deg,#c9ffd980 0 4px,#0000 4px 53px) 0 21px/100% 1px no-repeat;animation:d_friture .75s steps(7) both}
+@keyframes d_friture{from{transform:translate(-40px,0)}to{transform:translate(40px,34px)}}
+.d_neige #parasite{height:100%;background:var(--neige);animation:d_neige 1s steps(9) both}
+@keyframes d_neige{0%,100%{opacity:0}30%,70%{opacity:.5}0%{background-position:0 0}100%{background-position:770px 1130px}}
+.d_onde main{filter:url(#onde_m)}.d_onde :is(header,#carte){filter:url(#onde)}
 .allume #carte{animation:allume .55s ease-out both}
 @keyframes allume{0%{clip-path:inset(49.8% 45%)}35%{clip-path:inset(49.6% 0)}100%{clip-path:inset(0)}}
-@media (prefers-reduced-motion:reduce){.tube #bande.la{animation:none;display:none}.roule header,.roule main,.allume #carte{animation:none}}
+@media (prefers-reduced-motion:reduce){.tube #bande.la{animation:none;display:none}.allume #carte{animation:none}}
 header{display:flex;gap:2ch;align-items:start}
 #niveaux{display:flex;gap:0 1ch;flex-wrap:wrap;flex:1}
 #niveaux button{color:var(--v2)}
@@ -165,6 +174,11 @@ p{margin:0}
 <div id="carte" hidden><div id="c_tete"><h1>RÉÉCRITURE</h1><div id="c_langues"></div><p id="c_intro"></p></div><div id="c_grille"></div></div>
 <div id="voile" hidden><section class="cadre" id="panneau"><pre id="p_ex"></pre><button id="p_ok">↵</button></section></div>
 <canvas id="fete" hidden aria-hidden="true"></canvas>
+<div id="parasite" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="onde" x="-3%" y="0" width="106%" height="100%" color-interpolation-filters="sRGB"><feTurbulence class="o_t" type="fractalNoise" baseFrequency="0 .011" numOctaves="1" seed="3"/><feColorMatrix values="1 0 0 0 0  0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 1" result="a"/><feDisplacementMap class="o_a" in="SourceGraphic" in2="a" scale="0" xChannelSelector="R" yChannelSelector="G" result="net"/>
+<feTurbulence class="o_t" type="fractalNoise" baseFrequency="0 .017" numOctaves="1" seed="11"/><feColorMatrix values="1 0 0 0 0  0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 1" result="b"/><feDisplacementMap class="o_b" in="SourceGraphic" in2="b" scale="0" xChannelSelector="R" yChannelSelector="G"/><feOffset class="o_d" dx="0"/><feComponentTransfer result="double"><feFuncA class="o_o" type="linear" slope="0"/></feComponentTransfer><feMerge><feMergeNode in="double"/><feMergeNode in="net"/></feMerge></filter>
+<filter id="onde_m" x="-3%" y="0" width="106%" height="100%" color-interpolation-filters="sRGB"><feTurbulence class="o_t" type="fractalNoise" baseFrequency="0 .011" numOctaves="1" seed="3"/><feColorMatrix values="1 0 0 0 0  0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 1" result="a"/><feDisplacementMap class="o_a" in="SourceGraphic" in2="a" scale="0" xChannelSelector="R" yChannelSelector="G" result="net"/>
+<feTurbulence class="o_t" type="fractalNoise" baseFrequency="0 .017" numOctaves="1" seed="11"/><feColorMatrix values="1 0 0 0 0  0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 1" result="b"/><feDisplacementMap class="o_b" in="SourceGraphic" in2="b" scale="0" xChannelSelector="R" yChannelSelector="G"/><feOffset class="o_d" dx="0"/><feComponentTransfer result="double"><feFuncA class="o_o" type="linear" slope="0"/></feComponentTransfer><feMerge><feMergeNode in="double"/><feMergeNode in="net"/></feMerge></filter></svg>
 <canvas id="dalle" aria-hidden="true"></canvas>
 <script>
 'use strict';
@@ -337,6 +351,27 @@ function parasites(age){if(!tube||calme||!plan||!plan.ko||age>320||age<0)return;
   for(let k=0;k<4;k++){const y=al(k+20)*h|0,e=Math.min(h-y,(8+al(k+40)*34)*d|0),dx=(al(k+60)-.5)*44*q*d|0;if(e<1||!dx)continue;
     const im=cx.getImageData(0,y,W,e);cx.clearRect(0,y,W,e);cx.putImageData(im,dx,y)}}
 function decroche(c,ms){if(!tube||calme)return;const l=document.body.classList;l.remove(c);void document.body.offsetWidth;l.add(c);clearTimeout(decroche[c]);decroche[c]=setTimeout(()=>l.remove(c),ms)}
+/* le tube a ses humeurs : un défaut au hasard toutes les 4 à 11 s, jamais sous le doigt ni en pleine frappe */
+const DEFAUTS={d_onde:1900,d_barre:3650,d_friture:780,d_neige:1050,d_baisse:1150};
+let dernier='',geste=-1e9,appuye=false,onde=0;
+/* onde : les lignes ondulent et une copie décalée, déformée autrement, se superpose. Seule l'image bouge, pas les zones d'appui. */
+function onduler(){const t0=performance.now(),D=DEFAUTS.d_onde,sens=Math.random()<.5?-1:1,f=.007+Math.random()*.008,fort=(innerWidth<=820?.6:1)*(.45+Math.random()*.55),g=++onde,m=$('onde_m'),pose=(c,k,v)=>document.querySelectorAll('.'+c).forEach((e,i)=>e.setAttribute(k,typeof v==='function'?v(i):v));
+  m.setAttribute('filterUnits','userSpaceOnUse');pose('o_t','seed',i=>i%2?100+(Math.random()*90|0):Math.random()*90|0);
+  const pas=()=>{const q=(performance.now()-t0)/D;if(g!==onde)return;if(q>=1||!tube){calmer();return}
+    const r=document.querySelector('main').getBoundingClientRect(),e=Math.sin(Math.PI*q)**1.5,h=Math.max(1,Math.min(innerHeight,r.bottom)-Math.max(0,r.top));
+    m.setAttribute('x',-20);m.setAttribute('width',r.width+40);m.setAttribute('y',Math.max(0,-r.top)-(r.top>0?14:0));m.setAttribute('height',h+28);
+    pose('o_t','baseFrequency',i=>'0 '+(f*(i%2?1.6:1)*(1+.35*q)).toFixed(5));
+    pose('o_a','scale',(70*e*fort).toFixed(1));pose('o_b','scale',(-150*e*fort).toFixed(1));pose('o_d','dx',(sens*(6+16*e)*fort).toFixed(1));pose('o_o','slope',(.5*e).toFixed(2));
+    requestAnimationFrame(pas)};
+  document.body.classList.add('d_onde');pas()}
+function calmer(){onde++;document.body.classList.remove('d_onde')}
+for(const t of['pointerdown','keydown','pointerup','pointercancel'])addEventListener(t,()=>{geste=performance.now();if(t!=='keydown')appuye=t==='pointerdown';calmer()},true);
+{const c=document.createElement('canvas'),x=c.getContext('2d');c.width=c.height=160;for(let k=0;k<900;k++){x.fillStyle=k%3?'#33e06a':'#c9ffd9';x.globalAlpha=Math.random()*.7;x.fillRect(Math.random()*160,Math.random()*160|0,1+Math.random()*5,1)}document.documentElement.style.setProperty('--neige','url('+c.toDataURL()+')')}
+function defaut(d){dernier=d;if(d==='d_onde'){if(tube)onduler();return}$('parasite').style.setProperty('--y',10+Math.random()*75+'vh');for(const k in DEFAUTS)if(k!=='d_onde')document.body.classList.remove(k);decroche(d,DEFAUTS[d])}
+function humeur(){let suite=4000+Math.random()*7000;
+  if(tube&&!document.hidden&&!fete){if(appuye||performance.now()-geste<900)suite=600;
+    else{const c=['d_barre','d_friture','d_neige','d_baisse'].filter(d=>d!==dernier);defaut(dernier!=='d_onde'&&Math.random()<.6?'d_onde':c[Math.random()*c.length|0])}}
+  setTimeout(humeur,suite)}
 let boucle=0;
 function peindre(){cancelAnimationFrame(boucle);const pas=t=>{const v=tracer(t);parasites(t-t0);if(v)boucle=requestAnimationFrame(pas)};boucle=requestAnimationFrame(pas)}
 function mesurer(){const b=$('ecran');L=b.clientWidth;H=b.clientHeight;cv.width=L*devicePixelRatio;cv.height=H*devicePixelRatio}
@@ -447,7 +482,7 @@ function defiler(t){
 }
 let arrivee=-1e9; // un appui parti juste avant le passage automatique ne doit rien taper dans le niveau qui s'ouvre
 function finir(avance){if(!fete)return;const s=fete.suivant;fete=null;fc.hidden=true;if(avance&&s){arrivee=performance.now();aller(E.niv+1)}}
-function aller(i){finir(false);E.niv=i;texte.value=jeu().texte;tout(true);decroche('roule',460);texte.focus();const a=nouvelles().filter(x=>!vus.has(x[0]));if(a.length)panneau(a)}
+function aller(i){finir(false);E.niv=i;texte.value=jeu().texte;tout(true);if(!calme)defaut('d_friture');texte.focus();const a=nouvelles().filter(x=>!vus.has(x[0]));if(a.length)panneau(a)}
 addEventListener('keydown',e=>{if(!fete)return;if(e.key==='Enter'){e.preventDefault();finir(true)}else if(e.key==='Escape')finir(false)},true);
 // la fête reçoit l'appui en entier et se ferme au relâchement : rien ne passe aux touches situées dessous
 fc.onclick=()=>{const passe=tactile&&!!fete&&performance.now()-fete.t>=fete.T;finir(passe);if(!passe)texte.focus()};
@@ -501,7 +536,7 @@ cv.onpointerleave=()=>{if(plan)survoler(null)};
 cv.onclick=e=>{if(!plan)return;if(plan.mode==='points'){const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let m=null,dm=400;for(const n of plan.g.N){const d=(n.px-x)**2+(n.py-y)**2;if(d<dm){dm=d;m=n}}if(m)branche(m)}else{const v=vise(e);if(v)branche(v)}};
 addEventListener('resize',()=>{dalle();mesurer();disposer();peindre()});
 new ResizeObserver(()=>{const b=$('ecran');if(b.clientWidth!==L||b.clientHeight!==H){mesurer();disposer();peindre()}}).observe($('ecran'));
-E.niv=Math.max(0,NIVEAUX.findIndex(n=>!faits.has(n.id)));texte.value=jeu().texte;dalle();mesurer();tout(true);carte(true);decroche('allume',600);
+E.niv=Math.max(0,NIVEAUX.findIndex(n=>!faits.has(n.id)));texte.value=jeu().texte;dalle();mesurer();tout(true);carte(true);decroche('allume',600);if(!calme)setTimeout(humeur,3500);
 </script>
 </body>
 </html>
