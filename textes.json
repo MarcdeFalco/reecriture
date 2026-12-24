@@ -39,14 +39,6 @@
    "etoile": "référence atteinte"
   },
   "niv": {
-   "teinture": [
-    "Teinture",
-    "A devient B."
-   ],
-   "filtre": [
-    "Filtre",
-    "Effacer les B."
-   ],
    "tri": [
     "Tri",
     "Les A devant."
@@ -59,25 +51,9 @@
     "Moitié",
     "Deux A font un B. Le reste devant."
    ],
-   "inventaire": [
-    "Inventaire",
-    "Un A s'il y en a, un B s'il y en a."
-   ],
    "pile-ou-face": [
     "Pile ou face",
     "B si les B sont impairs. Sinon A."
-   ],
-   "peinture-verte": [
-    "Peinture",
-    "B devient C. Les A devant."
-   ],
-   "convoyeur": [
-    "Convoyeur",
-    "A et B s'annulent."
-   ],
-   "compte-de-trois": [
-    "Compte de trois",
-    "A vaut 1, B vaut 2. Le reste par trois."
    ],
    "fusion": [
     "Fusion",
@@ -131,9 +107,17 @@
     "Unaire → binaire",
     "Compter les A en binaire. B vaut 1, C vaut 0."
    ],
+   "deux": [
+    "Deux",
+    "Binaire : B vaut 1, A vaut 0. Reste par deux : D ou C."
+   ],
    "trois": [
     "Trois",
     "Binaire : B vaut 1, A vaut 0. Reste par trois : D, C ou E."
+   ],
+   "deux-fois": [
+    "Deux fois",
+    "Binaire : B vaut 1, A vaut 0. Le double, C vaut 1. Les zéros de tête restent."
    ],
    "tripler": [
     "Tripler",
@@ -234,7 +218,6 @@
   },
   "chapitres": [
    "Règles",
-   "Ordre",
    "Navette",
    "Messager",
    "Retenue",
@@ -283,14 +266,6 @@
    "etoile": "reference reached"
   },
   "niv": {
-   "teinture": [
-    "Dye",
-    "A becomes B."
-   ],
-   "filtre": [
-    "Filter",
-    "Erase the B's."
-   ],
    "tri": [
     "Sort",
     "A's first."
@@ -303,25 +278,9 @@
     "Half",
     "Two A's make a B. Leftover in front."
    ],
-   "inventaire": [
-    "Inventory",
-    "One A if any, one B if any."
-   ],
    "pile-ou-face": [
     "Heads or tails",
     "B if the B's are odd. Otherwise A."
-   ],
-   "peinture-verte": [
-    "Paint",
-    "B becomes C. A's first."
-   ],
-   "convoyeur": [
-    "Conveyor",
-    "A and B cancel."
-   ],
-   "compte-de-trois": [
-    "Count of three",
-    "A is 1, B is 2. Remainder by three."
    ],
    "fusion": [
     "Fusion",
@@ -375,9 +334,17 @@
     "Unary → binary",
     "Count the A's in binary. B is 1, C is 0."
    ],
+   "deux": [
+    "Two",
+    "Binary: B is 1, A is 0. Remainder by two: D or C."
+   ],
    "trois": [
     "Three",
     "Binary: B is 1, A is 0. Remainder by three: D, C or E."
+   ],
+   "deux-fois": [
+    "Twice",
+    "Binary: B is 1, A is 0. Double it, C is 1. Leading zeros stay."
    ],
    "tripler": [
     "Triple",
@@ -478,7 +445,6 @@
   },
   "chapitres": [
    "Rules",
-   "Order",
    "Shuttle",
    "Messenger",
    "Carry",
@@ -527,14 +493,6 @@
    "etoile": "referencia alcanzada"
   },
   "niv": {
-   "teinture": [
-    "Tinte",
-    "A pasa a B."
-   ],
-   "filtre": [
-    "Filtro",
-    "Borrar las B."
-   ],
    "tri": [
     "Orden",
     "Las A delante."
@@ -547,25 +505,9 @@
     "Mitad",
     "Dos A hacen una B. El resto delante."
    ],
-   "inventaire": [
-    "Inventario",
-    "Una A si hay, una B si hay."
-   ],
    "pile-ou-face": [
     "Cara o cruz",
     "B si las B son impares. Si no, A."
-   ],
-   "peinture-verte": [
-    "Pintura",
-    "B pasa a C. Las A delante."
-   ],
-   "convoyeur": [
-    "Cinta",
-    "A y B se anulan."
-   ],
-   "compte-de-trois": [
-    "Cuenta de tres",
-    "A vale 1, B vale 2. El resto entre tres."
    ],
    "fusion": [
     "Fusión",
@@ -619,9 +561,17 @@
     "Unario → binario",
     "Contar las A en binario. B vale 1, C vale 0."
    ],
+   "deux": [
+    "Dos",
+    "Binario: B vale 1, A vale 0. Resto entre dos: D o C."
+   ],
    "trois": [
     "Tres",
     "Binario: B vale 1, A vale 0. Resto entre tres: D, C o E."
+   ],
+   "deux-fois": [
+    "Dos veces",
+    "Binario: B vale 1, A vale 0. El doble, C vale 1. Los ceros iniciales se quedan."
    ],
    "tripler": [
     "Triple",
@@ -722,7 +672,6 @@
   },
   "chapitres": [
    "Reglas",
-   "Orden",
    "Lanzadera",
    "Mensajero",
    "Acarreo",
@@ -771,14 +720,6 @@
    "etoile": "Referenz erreicht"
   },
   "niv": {
-   "teinture": [
-    "Färben",
-    "A wird B."
-   ],
-   "filtre": [
-    "Filter",
-    "Die B löschen."
-   ],
    "tri": [
     "Sortieren",
     "Die A nach vorn."
@@ -791,25 +732,9 @@
     "Hälfte",
     "Zwei A ergeben ein B. Der Rest nach vorn."
    ],
-   "inventaire": [
-    "Inventar",
-    "Ein A, falls vorhanden, ein B, falls vorhanden."
-   ],
    "pile-ou-face": [
     "Kopf oder Zahl",
     "B, wenn die B ungerade sind. Sonst A."
-   ],
-   "peinture-verte": [
-    "Anstrich",
-    "B wird C. Die A nach vorn."
-   ],
-   "convoyeur": [
-    "Förderband",
-    "A und B heben sich auf."
-   ],
-   "compte-de-trois": [
-    "Dreierzählung",
-    "A ist 1, B ist 2. Rest durch drei."
    ],
    "fusion": [
     "Fusion",
@@ -863,9 +788,17 @@
     "Unär → binär",
     "Die A binär zählen. B ist 1, C ist 0."
    ],
+   "deux": [
+    "Zwei",
+    "Binär: B ist 1, A ist 0. Rest durch zwei: D oder C."
+   ],
    "trois": [
     "Drei",
     "Binär: B ist 1, A ist 0. Rest durch drei: D, C oder E."
+   ],
+   "deux-fois": [
+    "Zweimal",
+    "Binär: B ist 1, A ist 0. Das Doppelte, C ist 1. Führende Nullen bleiben."
    ],
    "tripler": [
     "Verdreifachen",
@@ -966,7 +899,6 @@
   },
   "chapitres": [
    "Regeln",
-   "Reihenfolge",
    "Schiffchen",
    "Bote",
    "Übertrag",
