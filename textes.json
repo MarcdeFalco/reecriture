@@ -36,7 +36,8 @@
    "e_nu": "le motif ne peut pas être {x} seul.",
    "record": "record",
    "battue": "battue",
-   "etoile": "référence atteinte"
+   "etoile": "référence atteinte",
+   "tube": "Écran cathodique"
   },
   "niv": {
    "tri": [
@@ -263,7 +264,8 @@
    "e_nu": "the pattern cannot be {x} alone.",
    "record": "best",
    "battue": "beaten",
-   "etoile": "reference reached"
+   "etoile": "reference reached",
+   "tube": "CRT screen"
   },
   "niv": {
    "tri": [
@@ -490,7 +492,8 @@
    "e_nu": "el patrón no puede ser {x} solo.",
    "record": "récord",
    "battue": "superada",
-   "etoile": "referencia alcanzada"
+   "etoile": "referencia alcanzada",
+   "tube": "Pantalla de tubo"
   },
   "niv": {
    "tri": [
@@ -717,7 +720,8 @@
    "e_nu": "das Muster darf nicht nur {x} sein.",
    "record": "Rekord",
    "battue": "geschlagen",
-   "etoile": "Referenz erreicht"
+   "etoile": "Referenz erreicht",
+   "tube": "Röhrenbildschirm"
   },
   "niv": {
    "tri": [

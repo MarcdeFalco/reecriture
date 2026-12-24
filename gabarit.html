@@ -13,6 +13,22 @@ html,body{height:100%;margin:0}
 body{background:var(--fond);color:var(--v);font:16px/1.45 "SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;
   text-shadow:0 0 6px #33e06a66;display:grid;grid-template-rows:auto 1fr;gap:14px;padding:14px 16px 16px;overflow:hidden}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:3;background:repeating-linear-gradient(#0000 0 2px,#0004 2px 3px)}
+/* écran cathodique : panneaux inclinés (les clics suivent), dalle dessinée par-dessus, signal qui décroche */
+#dalle,#bande{display:none;pointer-events:none}
+.tube #dalle{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:4}
+body.tube::after{display:none}
+body.tube{padding:26px 34px 28px}
+.tube main{perspective:1300px;perspective-origin:50% 50%}
+.tube main>section:first-child{transform:rotateY(-5deg);transform-origin:100% 50%}
+.tube .droite{transform:rotateY(5deg);transform-origin:0 50%}
+.tube #ecran{border-radius:14px/10px}
+.tube #bande.la{display:block;position:absolute;left:0;right:0;top:0;height:34%;background:linear-gradient(#33e06a00,#33e06a1f 80%,#c9ffd930 97%,#33e06a00);animation:bande 5s linear infinite}
+@keyframes bande{from{transform:translateY(-100%)}to{transform:translateY(300%)}}
+.roule header,.roule main{animation:roule .42s steps(1) both}
+@keyframes roule{0%{transform:translate(-14px,-7vh)}14%{transform:translate(10px,5vh)}30%{transform:translate(-8px,-3vh)}48%{transform:translate(7px,1.5vh)}66%{transform:translate(-5px,-.5vh)}82%{transform:translateX(2px)}100%{transform:none}}
+.allume #carte{animation:allume .55s ease-out both}
+@keyframes allume{0%{clip-path:inset(49.8% 45%)}35%{clip-path:inset(49.6% 0)}100%{clip-path:inset(0)}}
+@media (prefers-reduced-motion:reduce){.tube #bande.la{animation:none;display:none}.roule header,.roule main,.allume #carte{animation:none}}
 header{display:flex;gap:2ch;align-items:start}
 #niveaux{display:flex;gap:0 1ch;flex-wrap:wrap;flex:1}
 #niveaux button{color:var(--v2)}
@@ -104,6 +120,9 @@ p{margin:0}
 #touches button:active{background:var(--v3)}
 @media (max-width:820px){
   html,body{height:auto;min-height:100%}
+  body.tube{padding:18px 16px 34px}
+  .tube main{perspective:none}
+  .tube main>section:first-child,.tube .droite{transform:none}
   body{display:block;overflow:auto;padding:10px 10px 24px}
   header{justify-content:space-between;margin-bottom:18px}
   #niveaux{display:none}
@@ -134,7 +153,7 @@ p{margin:0}
 <main>
   <section class="cadre"><h2><span id="t_essais"></span> <span id="compte"></span></h2><div id="essais"></div></section>
   <div class="poignee" data-c="g"></div>
-  <section class="cadre"><h2 id="titre"></h2><div id="ecran"><canvas id="arbre" role="img"></canvas><div id="trace" hidden></div></div><p id="cause" aria-live="polite"></p></section>
+  <section class="cadre"><h2 id="titre"></h2><div id="ecran"><canvas id="arbre" role="img"></canvas><div id="trace" hidden></div><div id="bande"></div></div><p id="cause" aria-live="polite"></p></section>
   <div class="poignee" data-c="d"></div>
   <div class="droite">
     <section class="cadre"><h2 id="nom"></h2><p id="consigne"></p><div id="notions"></div></section>
@@ -146,6 +165,7 @@ p{margin:0}
 <div id="carte" hidden><div id="c_tete"><h1>RÉÉCRITURE</h1><div id="c_langues"></div><p id="c_intro"></p></div><div id="c_grille"></div></div>
 <div id="voile" hidden><section class="cadre" id="panneau"><pre id="p_ex"></pre><button id="p_ok">↵</button></section></div>
 <canvas id="fete" hidden aria-hidden="true"></canvas>
+<canvas id="dalle" aria-hidden="true"></canvas>
 <script>
 'use strict';
 /*MOTEUR*/
@@ -205,7 +225,7 @@ function disposer(){
   $('cause').textContent=$('cause').title=ko&&jeu().score[0]?Ut('c_'+ko.type,{w:ko.w||'·',n:ko.n}):'';
   cv.setAttribute('aria-label',$('titre').textContent+'. '+$('cause').textContent);
   for(const x of N){(etages[x.d]||(etages[x.d]=[])).push(x);x.bx=0;x.np=0}
-  plan={g,etages,mode:'points',survol:null,voie:[]};
+  plan={g,etages,mode:'points',survol:null,voie:[],ko:ko&&jeu().score[0]?ko.type:''};$('bande').classList.toggle('la',plan.ko==='boucle');
   if(N.length<=160){let large=0;
     for(const x of N){x.marque=x.juste?' ✓':x.fin?' ✗':x.boucle?' ∞':x.coupe?' …':'';x.lw=Math.max(1,x.w.length);x.l=x.lw+x.marque.length}
     for(const et of etages){et.sort((a,b)=>(a.np?a.bx/a.np:0)-(b.np?b.bx/b.np:0));
@@ -292,13 +312,38 @@ function tracer(t){
     cx.fillStyle='#020603';cx.fillRect(bx,by,lt,24);cx.strokeStyle='#2a9a4e';cx.strokeRect(bx+.5,by+.5,lt,24);ecrire(txt,bx+c16,by+3,v.juste?'#c9ffd9':v.bon?'#33e06a':'#ff4b3a')}
   return vivant;
 }
+/* ---------- écran cathodique ---------- */
+let tube=lit('reecriture-tube')!=='0';
+/* la dalle ne se redessine qu'au changement de taille : cadre bombé, balayage courbe, bords assombris, reflet */
+function dalle(){document.body.classList.toggle('tube',tube);document.querySelectorAll('.b_tube').forEach(b=>{b.setAttribute('aria-pressed',tube);b.title=U('tube');b.setAttribute('aria-label',U('tube'))});
+  const c=$('dalle');if(!tube){c.width=c.height=0;return}
+  const W=c.clientWidth,h=c.clientHeight,d=devicePixelRatio,x=c.getContext('2d');c.width=W*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);
+  const petit=W<=820,b=petit?7:16,ray=petit?20:34;
+  const cadre=new Path2D(),bord=()=>{cadre.moveTo(b+ray,b);cadre.quadraticCurveTo(W/2,-b*.7,W-b-ray,b);cadre.quadraticCurveTo(W-b,b,W-b,b+ray);cadre.quadraticCurveTo(W+b*.7,h/2,W-b,h-b-ray);
+    cadre.quadraticCurveTo(W-b,h-b,W-b-ray,h-b);cadre.quadraticCurveTo(W/2,h+b*.7,b+ray,h-b);cadre.quadraticCurveTo(b,h-b,b,h-b-ray);cadre.quadraticCurveTo(-b*.7,h/2,b,b+ray);cadre.quadraticCurveTo(b,b,b+ray,b);cadre.closePath()};bord();
+  x.save();x.clip(cadre);
+  x.strokeStyle='#0005';x.lineWidth=1;const fl=petit?10:26;x.beginPath();
+  for(let y=-fl;y<h+fl;y+=3){const k=(y-h/2)/(h/2)*fl;x.moveTo(0,y-k*.5);x.quadraticCurveTo(W/2,y+k*.5,W,y-k*.5)}x.stroke();
+  const o=x.createRadialGradient(0,0,.62,0,0,1.42);o.addColorStop(0,'#0000');o.addColorStop(.5,'#0002');o.addColorStop(1,'#000b');
+  x.save();x.translate(W/2,h/2);x.scale(W/2,h/2);x.fillStyle=o;x.fillRect(-1,-1,2,2);x.restore();
+  const l=x.createRadialGradient(W/2,h/2,0,W/2,h/2,Math.max(W,h)*.6);l.addColorStop(0,'#33e06a0e');l.addColorStop(1,'#33e06a00');x.fillStyle=l;x.fillRect(0,0,W,h);
+  const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'#d8ffe60f');g.addColorStop(1,'#d8ffe600');
+  x.save();x.translate(W*.3,h*.1);x.scale(W*.42,h*.26);x.fillStyle=g;x.fillRect(-1,-1,2,2);x.restore();x.restore();
+  const e=new Path2D();e.rect(0,0,W,h);e.addPath(cadre);x.fillStyle='#000';x.fill(e,'evenodd');x.strokeStyle='#33e06a30';x.lineWidth=1.5;x.stroke(cadre)}
+/* signal : une règle fausse décale quelques bandes de l'arbre, un mot trop long l'enneige ; 0,3 s, puis image nette */
+function parasites(age){if(!tube||calme||!plan||!plan.ko||age>320||age<0)return;const q=1-age/320,d=devicePixelRatio,W=cv.width,h=cv.height,pas=age/55|0,al=k=>{const v=Math.sin((k+1)*127.1+pas*311.7)*43758.5;return v-Math.floor(v)};if(!W||!h)return;
+  cx.setTransform(1,0,0,1,0,0);
+  if(plan.ko==='long'||plan.ko==='plafond'){cx.fillStyle='#c9ffd9';for(let k=0;k<140;k++){cx.globalAlpha=.4*q*al(k+900);cx.fillRect(al(k)*W,al(k+300)*h,(4+al(k+600)*26)*d,1.5*d)}cx.globalAlpha=1}
+  for(let k=0;k<4;k++){const y=al(k+20)*h|0,e=Math.min(h-y,(8+al(k+40)*34)*d|0),dx=(al(k+60)-.5)*44*q*d|0;if(e<1||!dx)continue;
+    const im=cx.getImageData(0,y,W,e);cx.clearRect(0,y,W,e);cx.putImageData(im,dx,y)}}
+function decroche(c,ms){if(!tube||calme)return;const l=document.body.classList;l.remove(c);void document.body.offsetWidth;l.add(c);clearTimeout(decroche[c]);decroche[c]=setTimeout(()=>l.remove(c),ms)}
 let boucle=0;
-function peindre(){cancelAnimationFrame(boucle);const pas=t=>{if(tracer(t))boucle=requestAnimationFrame(pas)};boucle=requestAnimationFrame(pas)}
+function peindre(){cancelAnimationFrame(boucle);const pas=t=>{const v=tracer(t);parasites(t-t0);if(v)boucle=requestAnimationFrame(pas)};boucle=requestAnimationFrame(pas)}
 function mesurer(){const b=$('ecran');L=b.clientWidth;H=b.clientHeight;cv.width=L*devicePixelRatio;cv.height=H*devicePixelRatio}
 /* ---------- panneaux ---------- */
 function barre(){[...$('niveaux').querySelectorAll('button')].forEach((b,i)=>{b.setAttribute('aria-pressed',i===E.niv);b.className=faits.has(NIVEAUX[i].id)?'fait':'';
   b.title=num(i)+' '+nomDe(NIVEAUX[i]);b.setAttribute('aria-label',U('niveau')+' '+(i+1)+', '+nomDe(NIVEAUX[i]))});
-  document.querySelectorAll('#langues button,#c_langues button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===langue))}
+  document.querySelectorAll('#langues [data-l],#c_langues [data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===langue))}
 /* liste des niveaux avec leurs noms, par chapitre */
 function carte(ouvre){const z=$('c_grille');$('carte').hidden=!ouvre;if(!ouvre){texte.focus();return}z.textContent='';let col=null;$('c_intro').textContent=NIVEAUX.length+' '+U('casse_tete')+(NIVEAUX.some(etoile)?'   ★ '+U('etoile'):'');
   NIVEAUX.forEach((n,i)=>{if(!i||n.ch!==NIVEAUX[i-1].ch){col=document.createElement('section');const h=document.createElement('h2'),du=NIVEAUX.filter(x=>x.ch===n.ch);
@@ -402,7 +447,7 @@ function defiler(t){
 }
 let arrivee=-1e9; // un appui parti juste avant le passage automatique ne doit rien taper dans le niveau qui s'ouvre
 function finir(avance){if(!fete)return;const s=fete.suivant;fete=null;fc.hidden=true;if(avance&&s){arrivee=performance.now();aller(E.niv+1)}}
-function aller(i){finir(false);E.niv=i;texte.value=jeu().texte;tout(true);texte.focus();const a=nouvelles().filter(x=>!vus.has(x[0]));if(a.length)panneau(a)}
+function aller(i){finir(false);E.niv=i;texte.value=jeu().texte;tout(true);decroche('roule',460);texte.focus();const a=nouvelles().filter(x=>!vus.has(x[0]));if(a.length)panneau(a)}
 addEventListener('keydown',e=>{if(!fete)return;if(e.key==='Enter'){e.preventDefault();finir(true)}else if(e.key==='Escape')finir(false)},true);
 // la fête reçoit l'appui en entier et se ferme au relâchement : rien ne passe aux touches situées dessous
 fc.onclick=()=>{const passe=tactile&&!!fete&&performance.now()-fete.t>=fete.T;finir(passe);if(!passe)texte.focus()};
@@ -441,7 +486,9 @@ texte.addEventListener('scroll',()=>{$('marge').scrollTop=texte.scrollTop});
   z.append(s);
   for(const zone of['langues','c_langues'])for(const l in TEXTES){const b=document.createElement('button');b.dataset.l=l;b.title=TEXTES[l].nom;b.setAttribute('aria-label',TEXTES[l].nom);
     b.innerHTML=`<svg viewBox="0 0 60 40" preserveAspectRatio="none" aria-hidden="true">${DRAPEAUX[l]||''}</svg>`;
-    b.onclick=()=>{langue=l;ecrit('reecriture-langue',l);const ouverte=!$('carte').hidden;tout(false);if(ouverte)carte(true);else texte.focus()};$(zone).append(b)}}
+    b.onclick=()=>{langue=l;ecrit('reecriture-langue',l);dalle();const ouverte=!$('carte').hidden;tout(false);if(ouverte)carte(true);else texte.focus()};$(zone).append(b)}
+  for(const zone of['langues','c_langues']){const b=document.createElement('button');b.className='b_tube';b.innerHTML='<svg viewBox="0 0 60 40" aria-hidden="true"><path d="M8 7Q30 2 52 7Q57 20 52 33Q30 38 8 33Q3 20 8 7Z" fill="#0e3a1e" stroke="#33e06a" stroke-width="3"/><path d="M12 15Q30 12 48 15M11 21H49M12 27Q30 30 48 27" fill="none" stroke="#33e06a" stroke-width="2"/></svg>';
+    b.onclick=()=>{tube=!tube;ecrit('reecriture-tube',tube?'1':'0');dalle();mesurer();disposer();peindre()};$(zone).append(b)}}
 /* mot de l'arbre sous le pointeur */
 function vise(e){const b=cv.getBoundingClientRect(),x=(e.clientX-b.left-plan.ox)/cw,y=e.clientY-b.top-plan.oy;
   for(const n of plan.g.N)if(n.w&&y>=n.d*plan.ph-corps*.3&&y<=n.d*plan.ph+corps*1.4&&x>=n.x-.3&&x<=n.x+n.lw+.3)return n;return null}
@@ -452,9 +499,9 @@ cv.onpointermove=e=>{if(!plan)return;
   survoler(vise(e))};
 cv.onpointerleave=()=>{if(plan)survoler(null)};
 cv.onclick=e=>{if(!plan)return;if(plan.mode==='points'){const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let m=null,dm=400;for(const n of plan.g.N){const d=(n.px-x)**2+(n.py-y)**2;if(d<dm){dm=d;m=n}}if(m)branche(m)}else{const v=vise(e);if(v)branche(v)}};
-addEventListener('resize',()=>{mesurer();disposer();peindre()});
+addEventListener('resize',()=>{dalle();mesurer();disposer();peindre()});
 new ResizeObserver(()=>{const b=$('ecran');if(b.clientWidth!==L||b.clientHeight!==H){mesurer();disposer();peindre()}}).observe($('ecran'));
-E.niv=Math.max(0,NIVEAUX.findIndex(n=>!faits.has(n.id)));texte.value=jeu().texte;mesurer();tout(true);carte(true);
+E.niv=Math.max(0,NIVEAUX.findIndex(n=>!faits.has(n.id)));texte.value=jeu().texte;dalle();mesurer();tout(true);carte(true);decroche('allume',600);
 </script>
 </body>
 </html>
