@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Réécriture</title>
+<meta name="description" content="Casse-tête de réécriture : écrire des règles qui donnent le bon mot, quel que soit l'ordre où elles s'appliquent.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23020603'/><path d='M10 7l11 9-11 9' fill='none' stroke='%2333e06a' stroke-width='4'/></svg>">
 <style>
-:root{--fond:#020603;--v:#33e06a;--v2:#1c7a3c;--v3:#0e3a1e;--clair:#c9ffd9;--r:#ff4b3a;--r2:#8a2a22}
+:root{--fond:#020603;--v:#33e06a;--v2:#2a9a4e;--v3:#0e3a1e;--clair:#c9ffd9;--r:#ff4b3a;--r2:#8a2a22}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--fond);color:var(--v);font:16px/1.45 "SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;
@@ -56,11 +58,13 @@ main{display:grid;grid-template-columns:minmax(30ch,27%) 14px minmax(0,1fr) 14px
 textarea{font:inherit;color:var(--clair);text-shadow:inherit;background:none;border:0;outline:0;resize:none;padding:0;caret-color:var(--clair);text-transform:uppercase;white-space:pre;overflow:auto}
 textarea::placeholder{color:var(--v3)}
 #compte.ok{color:var(--clair)}
-#ref{color:var(--v2)}
+#ref{color:var(--v2);white-space:pre-line}
 #valider{align-self:start;margin-top:8px;padding:2px 2ch;color:var(--fond);background:var(--v);text-shadow:none}
 #valider[hidden]{display:none}
 #valider:hover{background:var(--clair)}
 #aide{color:var(--v2);margin-top:6px;white-space:pre-line}
+#faute{color:var(--r);text-shadow:0 0 6px #ff4b3a66}
+#cause{color:var(--r);text-shadow:0 0 6px #ff4b3a66;height:1.5em;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #fete{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 #fete[hidden]{display:none}
 #ouvrir{color:var(--v);white-space:nowrap}
@@ -130,12 +134,12 @@ p{margin:0}
 <main>
   <section class="cadre"><h2><span id="t_essais"></span> <span id="compte"></span></h2><div id="essais"></div></section>
   <div class="poignee" data-c="g"></div>
-  <section class="cadre"><h2 id="titre"></h2><div id="ecran"><canvas id="arbre"></canvas><div id="trace" hidden></div></div></section>
+  <section class="cadre"><h2 id="titre"></h2><div id="ecran"><canvas id="arbre" role="img"></canvas><div id="trace" hidden></div></div><p id="cause" aria-live="polite"></p></section>
   <div class="poignee" data-c="d"></div>
   <div class="droite">
     <section class="cadre"><h2 id="nom"></h2><p id="consigne"></p><div id="notions"></div></section>
     <section class="cadre"><h2 id="t_regles"></h2><div id="imposes"></div><div class="saisie"><div id="marge" aria-hidden="true"></div>
-      <textarea id="texte" spellcheck="false" autocapitalize="characters" placeholder="AA > B"></textarea></div><div id="touches" hidden></div><p id="aide"></p></section>
+      <textarea id="texte" spellcheck="false" autocapitalize="characters" placeholder="AA > B"></textarea></div><div id="touches" hidden></div><p id="faute" aria-live="polite"></p><p id="aide"></p></section>
     <section class="cadre"><h2 id="t_bilan"></h2><p id="bilan"></p><p id="ref"></p><button id="valider" hidden></button></section>
   </div>
 </main>
@@ -160,7 +164,7 @@ const NOTIONS=[
   ['imposee','peinture-verte','▪ B > C','▪ B > C\n\nAB → AC'],
   ['auxiliaire','doubleur','+ E','AA > E\nE > B\n\nAA → E → B'],
   ['bords','rognures','^ $','^B >      BAB → AB\nB$ >      BAB → BA'],
-  ['quelconque','tete','1 2','12 > 1   =   AA > A   AB > A\n              BA > B   BB > B'],
+  ['quelconque','tete','1 2','12 > 1\n\nAA > A   AB > A\nBA > B   BB > B'],
   ['termes','gauche','C(A,B)','C(A,B)   E(A)   E(C(A,B))\n\nA > B\n\nC(A,E(A)) → C(B,E(A)) → C(B,E(B))'],
   ['variables','gauche','x y z','C(x,A) > x\n\nC(E(B),A) → E(B)\nC(C(B,B),A) → C(B,B)']];
 const NIVEAUX=DONNEES.niveaux.map(n=>{const m=new Map(n.tests);return{...n,tests:n.tests.map(p=>p[0]),sortie:w=>m.get(w),depart:n.ex[2],lmax:n.lmax||48,plafond:n.sig?6000:30000,max:n.max||10,
@@ -169,6 +173,7 @@ const $=id=>document.getElementById(id);
 const lit=k=>{try{return localStorage.getItem(k)}catch(e){return null}},ecrit=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 let langue=(()=>{let l=lit('reecriture-langue');if(!TEXTES[l])l=(navigator.language||'en').slice(0,2).toLowerCase();return TEXTES[l]?l:'en'})();
 const U=k=>TEXTES[langue].ui[k],nomDe=n=>TEXTES[langue].niv[n.id][0].toUpperCase(),num=i=>String(i+1).padStart(2,'0');
+const Ut=(k,o)=>U(k).replace(/\{(\w)\}/g,(_,c)=>o[c]);
 const CLE='reecriture-abc';
 const garde=(()=>{try{const v=lit(CLE);if(v)return JSON.parse(v);
   const vieux=JSON.parse(lit('reecriture')||'{}'),tr={O:'A',T:'B',V:'C',Y:'D',X:'E'};
@@ -181,16 +186,24 @@ if(lit('reecriture-faits')===null){for(const n of NIVEAUX){const tx=garde[n.id];
     const large={...n,alphabet:'ABCDE'},lu=lire(tx,large),sy=systeme(n,n.imposes.concat(lu.regles));
     if(lu.lignes&&n.tests.every(w=>verdict(w,sy,n.sortie(w),n.plafond,n.lmax))){faits.add(n.id);for(const x of NOTIONS)if(x[1]===n.id)vus.add(x[0])}}
   ecrit('reecriture-faits',JSON.stringify([...faits]));ecrit('reecriture-vus',JSON.stringify([...vus]))}
+/* meilleur score validé par niveau : [règles, symboles], moins de règles d'abord */
+const records=lireJson('reecriture-records',{}),mieux=(a,b)=>!b||a[0]<b[0]||(a[0]===b[0]&&a[1]<b[1]);
+const etoile=n=>!!(n.ref&&records[n.id]&&!mieux(n.ref,records[n.id]));
+function noter(){const n=niveau(),sc=jeu().score;if(mieux(sc,records[n.id])){records[n.id]=sc;ecrit('reecriture-records',JSON.stringify(records))}}
 const E={niv:0,jeux:NIVEAUX.map(n=>({texte:garde[n.id]||'',sel:Math.max(0,n.tests.indexOf(n.depart)),resolu:false}))};
 const jeu=()=>E.jeux[E.niv],niveau=()=>NIVEAUX[E.niv];
 const calme=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const POLICE='"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace';
-let sys=null,trop=false,plan=null,choix=null,t0=0,fete=null,res=[],gen=0;
+let sys=null,trop=false,plan=null,t0=0,fete=null,res=[],gen=0;
 /* ---------- arbre : mots en clair s'il tient, sinon un point par mot ---------- */
 const cv=$('arbre'),cx=cv.getContext('2d');let L=0,H=0,corps=20,cw=12;
 const police=()=>`${corps}px ${POLICE}`;
 function disposer(){
-  const n=niveau(),w=n.tests[jeu().sel],g=explorer(w,sys,n.sortie(w),n.plafond,n.lmax),N=g.N,etages=[];
+  const n=niveau(),w=n.tests[jeu().sel],ko=cause(w,sys,n.sortie(w),n.plafond,n.lmax);
+  // un essai en échec peut avoir un graphe sans fin : on n'en dessine que le début
+  const g=explorer(w,sys,n.sortie(w),!ko?n.plafond:ko.type==='long'?600:n.sig?2000:6000,n.lmax),N=g.N,etages=[];
+  $('cause').textContent=$('cause').title=ko?Ut('c_'+ko.type,{w:ko.w||'·',n:ko.n}):'';
+  cv.setAttribute('aria-label',$('titre').textContent+'. '+$('cause').textContent);
   for(const x of N){(etages[x.d]||(etages[x.d]=[])).push(x);x.bx=0;x.np=0}
   plan={g,etages,mode:'points',survol:null,voie:[]};
   if(N.length<=160){let large=0;
@@ -211,7 +224,7 @@ function disposer(){
     plan.infini=N.some(x=>x.boucle);plan.coupe=N.some(x=>x.coupe)}
   const ct=w+'\n'+jeu().texte+'\n'+E.niv;if(chemin&&ct!==cleTrace){chemin=null;tracerPas()}cleTrace=ct;
 }
-/* pas à pas : une dérivation choisie coup par coup dans le graphe de l'essai affiché */
+/* branche : le plus court chemin du départ au mot choisi dans l'arbre */
 let chemin=null,reglesSys=[],cleTrace='';
 const regleTxt=r=>r.m?cle(r.m)+' > '+cle(r.r):(r.debut?'^':'')+r.l+(r.fin?'$':'')+' > '+r.r;
 const issue=x=>x.juste?' ✓':x.fin?' ✗':x.coupe?' …':'';
@@ -237,7 +250,7 @@ function tracer(t){
   const N=plan.g.N,age=calme?1e9:t-t0,vivant=age<420;cx.textAlign='left';cx.textBaseline='top';
   if(plan.mode==='texte'){const ph=corps*3.4,ox=(L-plan.large*cw)/2,oy=corps*.6;plan.ox=ox;plan.oy=oy;plan.ph=ph;
     const trait=(n,m,gras)=>{if(m.d<=n.d)return;
-      cx.strokeStyle=gras?'#c9ffd9':!n.bon?'#8a2a22':!m.bon?'#ff4b3a':'#1c7a3c';cx.lineWidth=gras?2.5:n.bon&&!m.bon?2:1;
+      cx.strokeStyle=gras?'#c9ffd9':!n.bon?'#8a2a22':!m.bon?'#ff4b3a':'#2a9a4e';cx.lineWidth=gras?2.5:n.bon&&!m.bon?2:1;
       const x0=ox+(n.x+n.lw/2)*cw,y0=oy+n.d*ph+corps*1.25,x1=ox+(m.x+m.lw/2)*cw,y1=oy+m.d*ph-corps*.2;
       cx.beginPath();cx.moveTo(x0,y0);
       if(m.d-n.d>1){const b=((n.x+m.x)%2?1:-1)*(Math.max(n.lw,m.lw)/2+1.5+(m.d-n.d))*cw;if(!gras)cx.globalAlpha=.55;cx.bezierCurveTo(x0+b,y0+ph*.6,x1+b,y1-ph*.6,x1,y1)}
@@ -253,12 +266,10 @@ function tracer(t){
       for(let i=0;i<s.length;i++){const seuil=90+((k*37+i*61)%9)*32;
         cx.fillText(age<seuil?GLYPHES[(k*13+i*7+(t/45|0))%GLYPHES.length]:s[i],x,y);x+=cw}
       cx.shadowBlur=0});
-    if(choix){const n=choix.n,a=Math.min(choix.a,choix.b),b=Math.max(choix.a,choix.b);
-      cx.fillStyle='#c9ffd9';cx.fillRect(ox+(n.x+a)*cw,oy+n.d*ph+corps*1.12,(b-a+1)*cw,2)}
     return vivant}
   // points : le graphe pousse étage par étage
   const ne=plan.etages.length,montre=vivant?age/420*ne:ne,tout=plan.na<=6000;
-  const lots=[['#8a2a22',.45,1],['#1c7a3c',.45,1],['#ff4b3a',1,1.6]].map(l=>({l,p:new Path2D()}));
+  const lots=[['#8a2a22',.45,1],['#2a9a4e',.45,1],['#ff4b3a',1,1.6]].map(l=>({l,p:new Path2D()}));
   for(const n of N){if(n.d>montre)continue;for(const e of n.succ){const m=N[e.to];if(m.d<=n.d||m.d>montre)continue;
     const k=!n.bon?0:!m.bon?2:1;if(k<2&&!tout)continue;lots[k].p.moveTo(n.px,n.py);lots[k].p.lineTo(m.px,m.py)}}
   for(const{l,p}of lots){cx.strokeStyle=l[0];cx.globalAlpha=l[1];cx.lineWidth=l[2];cx.stroke(p)}cx.globalAlpha=1;
@@ -271,14 +282,14 @@ function tracer(t){
   const court=w=>w.length>place?w.slice(0,place-1)+'…':w||'·',r0=N[0];
   cx.textAlign='center';ecrire(court(r0.w),L/2,8,r0.bon?'#33e06a':'#a8382d');cx.textAlign='left';
   let x=14;const y1=H-50,y2=H-26;
-  x=ecrire((plan.coupe?'> ':'')+N.length+' '+U('mots'),x,y1,'#1c7a3c');
-  if(plan.infini)ecrire('∞',x+2*c16,y1,'#ff4b3a');else if(!plan.coupe)ecrire((ne-1)+' '+U('etages'),x+2*c16,y1,'#1c7a3c');
+  x=ecrire((plan.coupe?'> ':'')+N.length+' '+U('mots'),x,y1,'#2a9a4e');
+  if(plan.infini)ecrire('∞',x+2*c16,y1,'#ff4b3a');else if(!plan.coupe)ecrire((ne-1)+' '+U('etages'),x+2*c16,y1,'#2a9a4e');
   x=14;let reste=plan.fins.length;
   for(const f of plan.fins){const txt=(f.w||'·')+(f.juste?' ✓':' ✗');if(x+(txt.length+6)*c16>L){break}x=ecrire(txt,x,y2,f.juste?'#c9ffd9':'#ff4b3a')+2*c16;reste--}
   if(reste)ecrire('+'+reste,x,y2,'#ff4b3a');
   const v=plan.survol;if(v){const txt=court(v.w)+(v.juste?' ✓':v.fin?' ✗':v.boucle?' ∞':v.coupe?' …':''),lt=(txt.length+2)*c16,bx=Math.max(4,Math.min(L-lt-4,v.px-lt/2)),by=v.py>70?v.py-34:v.py+14;
     cx.strokeStyle='#c9ffd9';cx.lineWidth=1;cx.strokeRect(v.px-s/2-3,v.py-s/2-3,s+6,s+6);
-    cx.fillStyle='#020603';cx.fillRect(bx,by,lt,24);cx.strokeStyle='#1c7a3c';cx.strokeRect(bx+.5,by+.5,lt,24);ecrire(txt,bx+c16,by+3,v.juste?'#c9ffd9':v.bon?'#33e06a':'#ff4b3a')}
+    cx.fillStyle='#020603';cx.fillRect(bx,by,lt,24);cx.strokeStyle='#2a9a4e';cx.strokeRect(bx+.5,by+.5,lt,24);ecrire(txt,bx+c16,by+3,v.juste?'#c9ffd9':v.bon?'#33e06a':'#ff4b3a')}
   return vivant;
 }
 let boucle=0;
@@ -289,10 +300,10 @@ function barre(){[...$('niveaux').querySelectorAll('button')].forEach((b,i)=>{b.
   b.title=num(i)+' '+nomDe(NIVEAUX[i]);b.setAttribute('aria-label',U('niveau')+' '+(i+1)+', '+nomDe(NIVEAUX[i]))});
   document.querySelectorAll('#langues button,#c_langues button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===langue))}
 /* liste des niveaux avec leurs noms, par chapitre */
-function carte(ouvre){const z=$('c_grille');$('carte').hidden=!ouvre;if(!ouvre){texte.focus();return}z.textContent='';let col=null;$('c_intro').textContent=NIVEAUX.length+' '+U('casse_tete');
+function carte(ouvre){const z=$('c_grille');$('carte').hidden=!ouvre;if(!ouvre){texte.focus();return}z.textContent='';let col=null;$('c_intro').textContent=NIVEAUX.length+' '+U('casse_tete')+(NIVEAUX.some(etoile)?'   ★ '+U('etoile'):'');
   NIVEAUX.forEach((n,i)=>{if(!i||n.ch!==NIVEAUX[i-1].ch){col=document.createElement('section');const h=document.createElement('h2'),du=NIVEAUX.filter(x=>x.ch===n.ch);
       h.textContent=TEXTES[langue].chapitres[n.ch-1].toUpperCase()+' ';const k=document.createElement('span');k.textContent=du.filter(x=>faits.has(x.id)).length+'/'+du.length;h.append(k);col.append(h);z.append(col)}
-    const b=document.createElement('button');const f=faits.has(n.id);b.textContent=num(i)+' '+nomDe(n)+(f?' ✓':'');b.className=f?'fait':'';
+    const b=document.createElement('button');const f=faits.has(n.id);b.textContent=num(i)+' '+nomDe(n)+(etoile(n)?' ★':f?' ✓':'');b.className=f?'fait':'';
     b.setAttribute('aria-current',i===E.niv);for(const x of NOTIONS)if(x[1]===n.id){const k=document.createElement('button');k.className='notion';k.textContent=x[2];k.onclick=()=>panneau([x]);col.append(k)}
     b.onclick=()=>{carte(false);aller(i)};col.append(b);if(i===E.niv)setTimeout(()=>b.focus())})}
 /* panneau d'une notion : un exemple, une phrase */
@@ -305,13 +316,16 @@ const nouvelles=()=>NOTIONS.filter(x=>x[1]===niveau().id);
 function titrer(){const n=niveau(),w=n.tests[jeu().sel];$('titre').textContent=w+' → '+(n.sortie(w)||'·')}
 function choisir(i){jeu().sel=i;[...$('essais').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));titrer();disposer();t0=performance.now();peindre()}
 function tout(anime,saisie){
-  const n=niveau(),j=jeu(),lu=lire(j.texte,n);reglesSys=n.imposes.concat(lu.regles);sys=systeme(n,reglesSys);trop=lu.lignes>n.max;
+  const n=niveau(),j=jeu(),lu=lire(j.texte,n);reglesSys=n.imposes.concat(lu.regles);sys=systeme(n,reglesSys);trop=lu.lignes>n.max;j.score=[lu.lignes,lu.symboles];
+  // première faute expliquée ; une ligne encore en cours de frappe n'est pas reprochée
+  const ici=document.activeElement===texte?texte.value.slice(0,texte.selectionStart).split('\n').length-1:-1,fx1=lu.fautes.find(i=>!(i===ici&&['forme','terme'].includes(lu.raisons[i].type)));
+  $('faute').textContent=fx1===undefined?'':Ut('e_ligne',{i:fx1+1})+' '+Ut('e_'+lu.raisons[fx1].type,{x:lu.raisons[fx1].x});
   document.documentElement.lang=langue;$('ouvrir').textContent='≡ '+U('niveaux');$('t_essais').textContent=U('essais');$('t_regles').textContent=U('regles_t');$('t_bilan').textContent=U('bilan');
   $('nom').textContent=num(E.niv)+' '+nomDe(n);$('consigne').textContent=TEXTES[langue].niv[n.id][1];
   $('imposes').textContent=n.imposesTxt.map(x=>'▪ '+x.replace('>',' > ')).join('\n');
   $('marge').innerHTML=j.texte.split('\n').map((_,i)=>lu.fautes.includes(i)?'<span class="ko">?</span>':String(i+1)).join('\n');
   const forme=c=>n.sig?['',c+'(·)',c+'(·,·)'][n.sig[c]]||c:c;
-  clavier();$('aide').textContent=[[...n.alphabet].sort().map(forme).join(' ')].concat(n.sig?['x y z']:[],n.ancrages?['^ $']:[],n.jokers?['1 2 = '+[...n.jokers].join(' ')]:[]).join('   ');
+  clavier();$('aide').textContent=[[...n.alphabet].sort().map(forme).join(' ')].concat(n.sig?['x y z']:[],n.ancrages?['^ $']:[],n.jokers?['1 2 : '+[...n.jokers].join(' ')]:[]).join('   ');
   texte.style.textTransform=n.sig?'none':'';texte.placeholder=n.sig?'C(x,A) > x':'AA > B';
   const zn=$('notions');zn.textContent='';for(const x of nouvelles()){const k=document.createElement('button');k.textContent='? '+x[2];k.onclick=()=>panneau([x]);zn.append(k)}
   montrerRef();const b=$('bilan');b.textContent=lu.lignes+' '+U(lu.lignes>1?'regles':'regle')+', '+lu.symboles+' '+U('symboles');
@@ -332,7 +346,7 @@ function juger(saisie){
       B[i].className=v?'ok':'ko';B[i].textContent=(v?'✓ ':'✗ ')+B[i].dataset.t;i++}
     c.textContent=ok+'/'+n.tests.length;
     if(i<n.tests.length){setTimeout(tranche,0);return}
-    const ko=res.indexOf(false),fini=ko<0&&!trop;j.resolu=fini;c.className=fini?'ok':'';
+    const ko=res.indexOf(false),fini=ko<0&&!trop;j.resolu=fini;c.className=fini?'ok':'';if(fini&&faits.has(n.id)&&!records[n.id]){noter();montrerRef()}
     $('valider').hidden=!fini;$('valider').textContent='▶ '+U('valider')+(tactile?'':'   ctrl ↵');barre();
     // après une frappe, si l'essai affiché passe, montrer le premier qui échoue
     if(saisie&&ko>=0&&res[j.sel]){choisir(ko);B[ko].scrollIntoView({block:'nearest'})}
@@ -342,9 +356,10 @@ function juger(saisie){
 /* ---------- validation : toutes les dérivations défilent, puis niveau suivant ---------- */
 const fc=$('fete'),fx=fc.getContext('2d');
 /* la réussite n'est acquise qu'à la validation, demandée par le joueur */
-function montrerRef(){const n=niveau();$('ref').textContent=faits.has(n.id)&&n.ref?U('ref')+' '+n.ref[0]+', '+n.ref[1]:''}
+const refTxt=n=>U('ref')+' '+n.ref.join(', ')+(mieux(records[n.id]||n.ref,n.ref)?'   '+U('battue'):'');
+function montrerRef(){const n=niveau(),m=records[n.id];$('ref').textContent=faits.has(n.id)&&n.ref?(m?U('record')+' '+m.join(', ')+'\n':'')+refTxt(n):''}
 function valider(){const n=niveau();if(fete||$('valider').hidden||!jeu().resolu)return;
-  if(!faits.has(n.id)){faits.add(n.id);ecrit('reecriture-faits',JSON.stringify([...faits]))}barre();montrerRef();feter()}
+  if(!faits.has(n.id)){faits.add(n.id);ecrit('reecriture-faits',JSON.stringify([...faits]))}noter();barre();montrerRef();feter()}
 function feter(){
   const n=niveau(),W=innerWidth,Ht=innerHeight,px=15;let mots=0,pas=0;
   const chemins=n.tests.map(w=>{const g=explorer(w,sys,n.sortie(w),n.plafond,n.lmax),c=[];mots+=g.N.length;
@@ -359,7 +374,7 @@ function feter(){
   const longue=Math.max(...voies.map(v=>v.b.length)),T=calme?0:Math.max(2200,Math.min(4500,longue*22));
   for(const v of voies)v.vit=Math.max(v.b.length/Math.max(T,1),.016)*(.85+((v.dec*13)%30)/100);
   const lu=lire(jeu().texte,n);
-  fete={t:performance.now(),T,voies,R,px,W,Ht,score:lu.lignes+' '+U(lu.lignes>1?'regles':'regle')+', '+lu.symboles+' '+U('symboles'),ref:n.ref?U('ref')+' '+n.ref[0]+', '+n.ref[1]:'',essais:chemins.length,mots,pas,suivant:E.niv<NIVEAUX.length-1};
+  fete={t:performance.now(),T,voies,R,px,W,Ht,score:lu.lignes+' '+U(lu.lignes>1?'regles':'regle')+', '+lu.symboles+' '+U('symboles'),ref:n.ref?refTxt(n):'',essais:chemins.length,mots,pas,suivant:E.niv<NIVEAUX.length-1};
   requestAnimationFrame(defiler);
 }
 function defiler(t){
@@ -382,11 +397,11 @@ function defiler(t){
   fx.fillStyle='#020603';fx.fillRect(bx,by,lb,hb);fx.strokeStyle='#33e06a';fx.lineWidth=1;fx.strokeRect(bx+.5,by+.5,lb,hb);
   fx.fillStyle='#020603';fx.fillRect(bx+cg,by-gp*.6,(nom.length+2)*cg,gp*1.2);
   fx.fillStyle='#33e06a';fx.fillText(' '+nom,bx+cg,by-gp*.55);
-  lignes.forEach((l,i)=>{fx.fillStyle=i<3||i===4?'#c9ffd9':i===5?'#1c7a3c':'#33e06a';fx.fillText(l,bx+2*cg,by+(i+1.2)*gp*1.5)});
+  lignes.forEach((l,i)=>{fx.fillStyle=i<3||i===4?'#c9ffd9':i===5?'#2a9a4e':'#33e06a';fx.fillText(l,bx+2*cg,by+(i+1.2)*gp*1.5)});
   requestAnimationFrame(defiler);
 }
 function finir(avance){if(!fete)return;const s=fete.suivant;fete=null;fc.hidden=true;if(avance&&s)aller(E.niv+1)}
-function aller(i){finir(false);E.niv=i;choix=null;texte.value=jeu().texte;tout(true);texte.focus();const a=nouvelles().filter(x=>!vus.has(x[0]));if(a.length)panneau(a)}
+function aller(i){finir(false);E.niv=i;texte.value=jeu().texte;tout(true);texte.focus();const a=nouvelles().filter(x=>!vus.has(x[0]));if(a.length)panneau(a)}
 addEventListener('keydown',e=>{if(!fete)return;if(e.key==='Enter'){e.preventDefault();finir(true)}else if(e.key==='Escape')finir(false)},true);
 addEventListener('pointerdown',()=>finir(tactile&&!!fete&&performance.now()-fete.t>=fete.T),true);
 $('ouvrir').onclick=()=>carte($('carte').hidden);
@@ -416,7 +431,7 @@ function frapper(c){const a=texte.selectionStart,b=texte.selectionEnd,v=texte.va
   else{const t=c==='↵'?'\n':c==='>'?' > ':c;texte.value=v.slice(0,a)+t+v.slice(b);texte.setSelectionRange(a+t.length,a+t.length)}
   texte.dispatchEvent(new Event('input'))}
 texte.addEventListener('input',()=>{if(niveau().sig){const a=texte.selectionStart,b=texte.selectionEnd,v=texte.value.replace(/[a-e]/g,c=>c.toUpperCase()).replace(/[XYZ]/g,c=>c.toLowerCase());if(v!==texte.value){texte.value=v;texte.setSelectionRange(a,b)}}
-  jeu().texte=texte.value;garde[niveau().id]=texte.value;ecrit(CLE,JSON.stringify(garde));clearTimeout(attente);finir(false);attente=setTimeout(()=>{choix=null;tout(true,true)},180)});
+  jeu().texte=texte.value;garde[niveau().id]=texte.value;ecrit(CLE,JSON.stringify(garde));clearTimeout(attente);finir(false);attente=setTimeout(()=>tout(true,true),180)});
 texte.addEventListener('scroll',()=>{$('marge').scrollTop=texte.scrollTop});
 {const z=$('niveaux'),s=document.createElement('span');s.id='survol';
   NIVEAUX.forEach((n,i)=>{const b=document.createElement('button');b.textContent=num(i);if(i&&n.ch!==NIVEAUX[i-1].ch)b.style.marginLeft='2ch';
@@ -425,19 +440,18 @@ texte.addEventListener('scroll',()=>{$('marge').scrollTop=texte.scrollTop});
   for(const zone of['langues','c_langues'])for(const l in TEXTES){const b=document.createElement('button');b.dataset.l=l;b.title=TEXTES[l].nom;b.setAttribute('aria-label',TEXTES[l].nom);
     b.innerHTML=`<svg viewBox="0 0 60 40" preserveAspectRatio="none" aria-hidden="true">${DRAPEAUX[l]||''}</svg>`;
     b.onclick=()=>{langue=l;ecrit('reecriture-langue',l);const ouverte=!$('carte').hidden;tout(false);if(ouverte)carte(true);else texte.focus()};$(zone).append(b)}}
-/* dans la vue en mots : glisser sur un morceau de mot pour en faire un motif ; dans la vue en points : survol */
+/* mot de l'arbre sous le pointeur */
 function vise(e){const b=cv.getBoundingClientRect(),x=(e.clientX-b.left-plan.ox)/cw,y=e.clientY-b.top-plan.oy;
-  for(const n of plan.g.N)if(n.w&&y>=n.d*plan.ph-corps*.3&&y<=n.d*plan.ph+corps*1.4&&x>=n.x-.3&&x<=n.x+n.lw+.3)return{n,k:Math.max(0,Math.min(n.w.length-1,Math.floor(x-n.x)))};return null}
+  for(const n of plan.g.N)if(n.w&&y>=n.d*plan.ph-corps*.3&&y<=n.d*plan.ph+corps*1.4&&x>=n.x-.3&&x<=n.x+n.lw+.3)return n;return null}
 cv.onpointermove=e=>{if(!plan)return;
   if(plan.mode==='points'){const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let m=null,dm=144;
     for(const n of plan.g.N){const d=(n.px-x)**2+(n.py-y)**2;if(d<dm){dm=d;m=n}}
     survoler(m);return}
-  const v=vise(e);survoler(v?v.n:null)};
+  survoler(vise(e))};
 cv.onpointerleave=()=>{if(plan)survoler(null)};
-cv.onclick=e=>{if(!plan)return;if(plan.mode==='points'){const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let m=null,dm=400;for(const n of plan.g.N){const d=(n.px-x)**2+(n.py-y)**2;if(d<dm){dm=d;m=n}}if(m)branche(m)}else{const v=vise(e);if(v)branche(v.n)}};
+cv.onclick=e=>{if(!plan)return;if(plan.mode==='points'){const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let m=null,dm=400;for(const n of plan.g.N){const d=(n.px-x)**2+(n.py-y)**2;if(d<dm){dm=d;m=n}}if(m)branche(m)}else{const v=vise(e);if(v)branche(v)}};
 addEventListener('resize',()=>{mesurer();disposer();peindre()});
 new ResizeObserver(()=>{const b=$('ecran');if(b.clientWidth!==L||b.clientHeight!==H){mesurer();disposer();peindre()}}).observe($('ecran'));
-E.jeux.forEach((j,i)=>{if(j.texte){const n=NIVEAUX[i],lu=lire(j.texte,n),rg=systeme(n,n.imposes.concat(lu.regles));j.resolu=lu.lignes<=n.max&&n.tests.every(w=>verdict(w,rg,n.sortie(w),n.plafond,n.lmax))}});
 E.niv=Math.max(0,NIVEAUX.findIndex(n=>!faits.has(n.id)));texte.value=jeu().texte;mesurer();tout(true);carte(true);
 </script>
 </body>

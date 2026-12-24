@@ -14,3 +14,8 @@ Le jeu est une page statique : `index.html`.
 
 assemble `gabarit.html` (interface), `moteur.js` (moteur), `niveaux.json` (niveaux et essais) et
 `textes.json` (noms, consignes et interface, par langue).
+
+    node --test
+
+vérifie le moteur, la saisie, les niveaux, les quatre langues et que `index.html` est à jour.
+`niveaux.json` est lui-même produit par un outil hors de ce dépôt, qui contient les solutions.

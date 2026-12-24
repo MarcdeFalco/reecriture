@@ -20,8 +20,23 @@
    "niveaux": "NIVEAUX",
    "casse_tete": "casse-tête",
    "valider": "valider",
-   "pas": "pas à pas",
-   "ref": "référence"
+   "ref": "référence",
+   "c_faux": "Un ordre finit sur {w}.",
+   "c_boucle": "Un ordre tourne en rond : {w} revient.",
+   "c_long": "Un ordre dépasse {n} lettres.",
+   "c_plafond": "Plus de {n} mots : le jeu ne sait pas juger cet essai.",
+   "e_ligne": "Ligne {i} :",
+   "e_forme": "motif > remplacement.",
+   "e_terme": "terme mal formé, {x}.",
+   "e_lettre": "{x} n'est pas permis ici.",
+   "e_ancre": "^ et $ vont dans le motif.",
+   "e_longueur": "{x} lettres au plus de chaque côté.",
+   "e_double": "{x} est deux fois dans le motif.",
+   "e_absent": "{x} manque dans le motif.",
+   "e_nu": "le motif ne peut pas être {x} seul.",
+   "record": "record",
+   "battue": "battue",
+   "etoile": "référence atteinte"
   },
   "niv": {
    "teinture": [
@@ -62,7 +77,7 @@
    ],
    "compte-de-trois": [
     "Compte de trois",
-    "A = 1, B = 2. Le reste par trois."
+    "A vaut 1, B vaut 2. Le reste par trois."
    ],
    "fusion": [
     "Fusion",
@@ -82,7 +97,7 @@
    ],
    "binaire-ronds": [
     "Binaire → unaire",
-    "Binaire, B = 1, C = 0. Autant de A."
+    "Binaire : B vaut 1, C vaut 0. Autant de A."
    ],
    "multiplication": [
     "Multiplication",
@@ -110,19 +125,19 @@
    ],
    "increment": [
     "Incrément",
-    "Binaire, B = 1, A = 0. Ajouter un."
+    "Binaire : B vaut 1, A vaut 0. Ajouter un."
    ],
    "ronds-binaire": [
     "Unaire → binaire",
-    "Compter les A en binaire. B = 1, C = 0."
+    "Compter les A en binaire. B vaut 1, C vaut 0."
    ],
    "trois": [
     "Trois",
-    "Binaire, B = 1, A = 0. Reste par trois : D, C ou E."
+    "Binaire : B vaut 1, A vaut 0. Reste par trois : D, C ou E."
    ],
    "tripler": [
     "Tripler",
-    "Binaire, B = 1, A = 0. Le triple, C = 1. Les zéros de tête restent."
+    "Binaire : B vaut 1, A vaut 0. Le triple, C vaut 1. Les zéros de tête restent."
    ],
    "rognures": [
     "Rognures",
@@ -182,7 +197,7 @@
    ],
    "addition": [
     "Addition",
-    "D additionne. A = 0, E(A) = 1."
+    "D additionne. A vaut 0, E ajoute 1."
    ],
    "contre-courant": [
     "Contre-courant",
@@ -249,8 +264,23 @@
    "niveaux": "LEVELS",
    "casse_tete": "puzzles",
    "valider": "submit",
-   "pas": "step",
-   "ref": "reference"
+   "ref": "reference",
+   "c_faux": "One order ends on {w}.",
+   "c_boucle": "One order loops: {w} comes back.",
+   "c_long": "One order goes over {n} letters.",
+   "c_plafond": "More than {n} words: the game cannot judge this test.",
+   "e_ligne": "Line {i}:",
+   "e_forme": "pattern > replacement.",
+   "e_terme": "malformed term, {x}.",
+   "e_lettre": "{x} is not allowed here.",
+   "e_ancre": "^ and $ go in the pattern.",
+   "e_longueur": "{x} letters at most on each side.",
+   "e_double": "{x} is in the pattern twice.",
+   "e_absent": "{x} is missing from the pattern.",
+   "e_nu": "the pattern cannot be {x} alone.",
+   "record": "best",
+   "battue": "beaten",
+   "etoile": "reference reached"
   },
   "niv": {
    "teinture": [
@@ -291,7 +321,7 @@
    ],
    "compte-de-trois": [
     "Count of three",
-    "A = 1, B = 2. Remainder by three."
+    "A is 1, B is 2. Remainder by three."
    ],
    "fusion": [
     "Fusion",
@@ -311,7 +341,7 @@
    ],
    "binaire-ronds": [
     "Binary → unary",
-    "Binary, B = 1, C = 0. As many A's."
+    "Binary: B is 1, C is 0. As many A's."
    ],
    "multiplication": [
     "Multiplication",
@@ -339,19 +369,19 @@
    ],
    "increment": [
     "Increment",
-    "Binary, B = 1, A = 0. Add one."
+    "Binary: B is 1, A is 0. Add one."
    ],
    "ronds-binaire": [
     "Unary → binary",
-    "Count the A's in binary. B = 1, C = 0."
+    "Count the A's in binary. B is 1, C is 0."
    ],
    "trois": [
     "Three",
-    "Binary, B = 1, A = 0. Remainder by three: D, C or E."
+    "Binary: B is 1, A is 0. Remainder by three: D, C or E."
    ],
    "tripler": [
     "Triple",
-    "Binary, B = 1, A = 0. Triple it, C = 1. Leading zeros stay."
+    "Binary: B is 1, A is 0. Triple it, C is 1. Leading zeros stay."
    ],
    "rognures": [
     "Trimmings",
@@ -411,7 +441,7 @@
    ],
    "addition": [
     "Addition",
-    "D adds. A = 0, E(A) = 1."
+    "D adds. A is 0, E adds 1."
    ],
    "contre-courant": [
     "Upstream",
@@ -478,8 +508,23 @@
    "niveaux": "NIVELES",
    "casse_tete": "rompecabezas",
    "valider": "validar",
-   "pas": "paso a paso",
-   "ref": "referencia"
+   "ref": "referencia",
+   "c_faux": "Un orden acaba en {w}.",
+   "c_boucle": "Un orden da vueltas: {w} vuelve.",
+   "c_long": "Un orden pasa de {n} letras.",
+   "c_plafond": "Más de {n} palabras: el juego no puede juzgar esta prueba.",
+   "e_ligne": "Línea {i}:",
+   "e_forme": "patrón > reemplazo.",
+   "e_terme": "término mal formado, {x}.",
+   "e_lettre": "{x} no está permitido aquí.",
+   "e_ancre": "^ y $ van en el patrón.",
+   "e_longueur": "{x} letras como máximo en cada lado.",
+   "e_double": "{x} está dos veces en el patrón.",
+   "e_absent": "{x} falta en el patrón.",
+   "e_nu": "el patrón no puede ser {x} solo.",
+   "record": "récord",
+   "battue": "superada",
+   "etoile": "referencia alcanzada"
   },
   "niv": {
    "teinture": [
@@ -520,7 +565,7 @@
    ],
    "compte-de-trois": [
     "Cuenta de tres",
-    "A = 1, B = 2. El resto entre tres."
+    "A vale 1, B vale 2. El resto entre tres."
    ],
    "fusion": [
     "Fusión",
@@ -540,7 +585,7 @@
    ],
    "binaire-ronds": [
     "Binario → unario",
-    "Binario, B = 1, C = 0. Otras tantas A."
+    "Binario: B vale 1, C vale 0. Otras tantas A."
    ],
    "multiplication": [
     "Multiplicación",
@@ -568,19 +613,19 @@
    ],
    "increment": [
     "Incremento",
-    "Binario, B = 1, A = 0. Sumar uno."
+    "Binario: B vale 1, A vale 0. Sumar uno."
    ],
    "ronds-binaire": [
     "Unario → binario",
-    "Contar las A en binario. B = 1, C = 0."
+    "Contar las A en binario. B vale 1, C vale 0."
    ],
    "trois": [
     "Tres",
-    "Binario, B = 1, A = 0. Resto entre tres: D, C o E."
+    "Binario: B vale 1, A vale 0. Resto entre tres: D, C o E."
    ],
    "tripler": [
     "Triple",
-    "Binario, B = 1, A = 0. El triple, C = 1. Los ceros iniciales se quedan."
+    "Binario: B vale 1, A vale 0. El triple, C vale 1. Los ceros iniciales se quedan."
    ],
    "rognures": [
     "Recortes",
@@ -640,7 +685,7 @@
    ],
    "addition": [
     "Suma",
-    "D suma. A = 0, E(A) = 1."
+    "D suma. A vale 0, E suma 1."
    ],
    "contre-courant": [
     "Contracorriente",
@@ -707,8 +752,23 @@
    "niveaux": "LEVEL",
    "casse_tete": "Rätsel",
    "valider": "abgeben",
-   "pas": "Schritt",
-   "ref": "Referenz"
+   "ref": "Referenz",
+   "c_faux": "Eine Reihenfolge endet bei {w}.",
+   "c_boucle": "Eine Reihenfolge läuft im Kreis: {w} kehrt wieder.",
+   "c_long": "Eine Reihenfolge überschreitet {n} Buchstaben.",
+   "c_plafond": "Mehr als {n} Wörter: Das Spiel kann diesen Test nicht beurteilen.",
+   "e_ligne": "Zeile {i}:",
+   "e_forme": "Muster > Ersetzung.",
+   "e_terme": "fehlerhafter Term, {x}.",
+   "e_lettre": "{x} ist hier nicht erlaubt.",
+   "e_ancre": "^ und $ gehören ins Muster.",
+   "e_longueur": "höchstens {x} Buchstaben pro Seite.",
+   "e_double": "{x} steht zweimal im Muster.",
+   "e_absent": "{x} fehlt im Muster.",
+   "e_nu": "das Muster darf nicht nur {x} sein.",
+   "record": "Rekord",
+   "battue": "geschlagen",
+   "etoile": "Referenz erreicht"
   },
   "niv": {
    "teinture": [
@@ -749,7 +809,7 @@
    ],
    "compte-de-trois": [
     "Dreierzählung",
-    "A = 1, B = 2. Rest durch drei."
+    "A ist 1, B ist 2. Rest durch drei."
    ],
    "fusion": [
     "Fusion",
@@ -769,7 +829,7 @@
    ],
    "binaire-ronds": [
     "Binär → unär",
-    "Binär, B = 1, C = 0. Ebenso viele A."
+    "Binär: B ist 1, C ist 0. Ebenso viele A."
    ],
    "multiplication": [
     "Multiplikation",
@@ -797,19 +857,19 @@
    ],
    "increment": [
     "Inkrement",
-    "Binär, B = 1, A = 0. Eins dazu."
+    "Binär: B ist 1, A ist 0. Eins dazu."
    ],
    "ronds-binaire": [
     "Unär → binär",
-    "Die A binär zählen. B = 1, C = 0."
+    "Die A binär zählen. B ist 1, C ist 0."
    ],
    "trois": [
     "Drei",
-    "Binär, B = 1, A = 0. Rest durch drei: D, C oder E."
+    "Binär: B ist 1, A ist 0. Rest durch drei: D, C oder E."
    ],
    "tripler": [
     "Verdreifachen",
-    "Binär, B = 1, A = 0. Das Dreifache, C = 1. Führende Nullen bleiben."
+    "Binär: B ist 1, A ist 0. Das Dreifache, C ist 1. Führende Nullen bleiben."
    ],
    "rognures": [
     "Verschnitt",
@@ -869,7 +929,7 @@
    ],
    "addition": [
     "Addition",
-    "D addiert. A = 0, E(A) = 1."
+    "D addiert. A ist 0, E addiert 1."
    ],
    "contre-courant": [
     "Gegenstrom",
